@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_mic"
+        android:shortcutId="shortcut_voice"
+        android:shortcutLongLabel="@string/shortcut_voice_long"
+        android:shortcutShortLabel="@string/shortcut_voice_short">
+        <intent
+            android:action="com.example.action.OPEN_VOICE"
+            android:targetClass="com.example.MainActivity"
+            android:targetPackage="com.aistudio.myra.qvxkmp">
+            <extra
+                android:name="extra_myra_target_tab"
+                android:value="voice" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_chat"
+        android:shortcutId="shortcut_chat"
+        android:shortcutLongLabel="@string/shortcut_chat_long"
+        android:shortcutShortLabel="@string/shortcut_chat_short">
+        <intent
+            android:action="com.example.action.OPEN_CHAT"
+            android:targetClass="com.example.MainActivity"
+            android:targetPackage="com.aistudio.myra.qvxkmp">
+            <extra
+                android:name="extra_myra_target_tab"
+                android:value="chat" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_myra_tile"
+        android:shortcutId="shortcut_briefing"
+        android:shortcutLongLabel="@string/shortcut_briefing_long"
+        android:shortcutShortLabel="@string/shortcut_briefing_short">
+        <intent
+            android:action="com.example.action.OPEN_BRIEFING"
+            android:targetClass="com.example.MainActivity"
+            android:targetPackage="com.aistudio.myra.qvxkmp">
+            <extra
+                android:name="extra_myra_target_tab"
+                android:value="voice" />
+            <extra
+                android:name="extra_myra_briefing_hint"
+                android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,6 @@
+{
+  "name": "MYRA",
+  "description": "MYRA — Everyday voice, chat, live search, and task assistant with synced history and autonomous web research.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

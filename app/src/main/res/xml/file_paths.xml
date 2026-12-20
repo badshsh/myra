@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path
+        name="chat_images"
+        path="chat_images/" />
+    <files-path
+        name="generated_images"
+        path="generated_images/" />
+    <files-path
+        name="generated_videos"
+        path="generated_videos/" />
+    <files-path
+        name="exported_apps"
+        path="exported_apps/" />
+    <cache-path
+        name="share_exports"
+        path="share_exports/" />
+</paths>

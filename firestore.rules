@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function normalizedTokenEmail() {
+      return isSignedIn() && (request.auth.token.email is string)
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidUidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailDocId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 160 &&
+        id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidId(id) {
+      return isValidUidId(id);
+    }
+
+    function isEmailDocOwner(docId) {
+      return isSignedIn() &&
+        isEmailVerified() &&
+        isValidEmailDocId(docId) &&
+        normalizedTokenEmail() == docId;
+    }
+
+    function isLegacyUidOwner(docId) {
+      return isSignedIn() &&
+        isValidUidId(docId) &&
+        request.auth.uid == docId;
+    }
+
+    function isUserDocOwner(docId) {
+      return isEmailDocOwner(docId) || isLegacyUidOwner(docId);
+    }
+
+    function isPreviousOwnerOfUserDoc(docId) {
+      return isSignedIn() &&
+        (isValidEmailDocId(docId) || isValidUidId(docId)) &&
+        resource != null &&
+        ((('uid' in resource.data) && resource.data.uid == request.auth.uid) ||
+         (('userId' in resource.data) && resource.data.userId == request.auth.uid));
+    }
+
+    function isPreviousOwnerParent(docId) {
+      return isSignedIn() &&
+        (isValidEmailDocId(docId) || isValidUidId(docId)) &&
+        exists(/databases/$(database)/documents/users/$(docId)) &&
+        ((('uid' in get(/databases/$(database)/documents/users/$(docId)).data) &&
+          get(/databases/$(database)/documents/users/$(docId)).data.uid == request.auth.uid) ||
+         (('userId' in get(/databases/$(database)/documents/users/$(docId)).data) &&
+          get(/databases/$(database)/documents/users/$(docId)).data.userId == request.auth.uid));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             (!('uid' in data) || (data.uid is string && data.uid == ownerUid)) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('fullName' in data) || (data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80)) &&
+             (!('username' in data) || (data.username is string && data.username.size() <= 32 && (data.username == '' || data.username.matches('^[a-zA-Z0-9._]{3,32}$')))) &&
+             data.email is string && data.email.size() <= 160 &&
+             (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 24)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+             (!('country' in data) || (data.country is string && data.country.size() <= 64)) &&
+             data.preferredLanguage is string && data.preferredLanguage.size() >= 1 && data.preferredLanguage.size() <= 40 &&
+             (!('language' in data) || (data.language is string && data.language.size() >= 1 && data.language.size() <= 40)) &&
+             (!('personality' in data) || (data.personality is string && data.personality.size() >= 1 && data.personality.size() <= 40)) &&
+             (!('personalityMode' in data) || (data.personalityMode is string && data.personalityMode.size() >= 1 && data.personalityMode.size() <= 40)) &&
+             (!('voiceName' in data) || (data.voiceName is string && data.voiceName.size() >= 1 && data.voiceName.size() <= 40)) &&
+             (!('callForYouName' in data) || (data.callForYouName is string && data.callForYouName.size() <= 40)) &&
+             (!('preferredTextModelId' in data) || (data.preferredTextModelId is string && data.preferredTextModelId.size() <= 120)) &&
+             (!('preferredVoiceModelId' in data) || (data.preferredVoiceModelId is string && data.preferredVoiceModelId.size() <= 120)) &&
+             (!('preferredImageModelId' in data) || (data.preferredImageModelId is string && data.preferredImageModelId.size() <= 120)) &&
+             data.setupCompleted is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVoicePreference(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.selectedVoice is string && data.selectedVoice.size() >= 1 && data.selectedVoice.size() <= 40 &&
+             data.voiceCategory is string && (data.voiceCategory == 'MALE' || data.voiceCategory == 'FEMALE') &&
+             data.language is string && data.language.size() >= 1 && data.language.size() <= 40 &&
+             (data.speakingSpeed is float || data.speakingSpeed is int) &&
+             data.speakingSpeed >= 0.5 && data.speakingSpeed <= 2.0 &&
+             data.personality is string && data.personality.size() >= 1 && data.personality.size() <= 40 &&
+             (!('personalityMode' in data) || (data.personalityMode is string && data.personalityMode.size() >= 1 && data.personalityMode.size() <= 40)) &&
+             data.responseStyle is string && data.responseStyle.size() >= 1 && data.responseStyle.size() <= 40 &&
+             data.emotionalStyle is string && data.emotionalStyle.size() >= 1 && data.emotionalStyle.size() <= 40 &&
+             (!('customPrompt' in data) || (data.customPrompt is string && data.customPrompt.size() <= 2000)) &&
+             data.interruptionEnabled is bool &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPermissionPreference(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.saveVoiceTranscripts is bool &&
+             data.backgroundListeningOptIn is bool &&
+             data.wakePhraseEnabled is bool &&
+             data.onboardingStep is int &&
+             data.onboardingStep >= 0 && data.onboardingStep <= 15 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoutingMode(mode) {
+      return mode is string && (mode == 'FIREBASE_AI_LOGIC' || mode == 'CUSTOM_USER_KEY');
+    }
+
+    function isValidKeyHealthStatus(status) {
+      return status is string && (
+        status == 'NOT_CONFIGURED' ||
+        status == 'VALID_FORMAT' ||
+        status == 'VERIFIED' ||
+        status == 'INVALID'
+      );
+    }
+
+    function isValidApiKeySync(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.encryptedTextApiKey is string && data.encryptedTextApiKey.size() <= 2048 &&
+             data.encryptedVoiceApiKey is string && data.encryptedVoiceApiKey.size() <= 2048 &&
+             data.maskedTextKey is string && data.maskedTextKey.size() >= 1 && data.maskedTextKey.size() <= 64 &&
+             data.maskedVoiceKey is string && data.maskedVoiceKey.size() >= 1 && data.maskedVoiceKey.size() <= 64 &&
+             isValidRoutingMode(data.textRoutingMode) &&
+             isValidRoutingMode(data.voiceRoutingMode) &&
+             isValidKeyHealthStatus(data.textKeyStatus) &&
+             isValidKeyHealthStatus(data.voiceKeyStatus) &&
+             data.syncEnabled is bool &&
+             data.keyVersion is int && data.keyVersion >= 1 && data.keyVersion <= 10 &&
+             data.clientUpdatedAtMillis is int && data.clientUpdatedAtMillis >= 0 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidConversation(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMessage(data, ownerUid, conversationId) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.conversationId is string &&
+             data.conversationId == conversationId &&
+             data.role is string && (data.role == 'user' || data.role == 'model') &&
+             data.content is string && data.content.size() <= 32000 &&
+             data.modelName is string && data.modelName.size() <= 100 &&
+             (!('hasImage' in data) || data.hasImage is bool) &&
+             (!('imageUri' in data) || (data.imageUri is string && data.imageUri.size() <= 1024)) &&
+             (!('sourceMode' in data) || (data.sourceMode is string && data.sourceMode.size() <= 24)) &&
+             data.timestamp is timestamp && data.timestamp <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isUserDocOwner(userId) || isPreviousOwnerOfUserDoc(userId);
+      allow list: if false;
+
+      allow create: if isUserDocOwner(userId) &&
+                       (!isValidEmailDocId(userId) || (incoming().email is string && incoming().email.lower() == userId)) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'preferredLanguage', 'setupCompleted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'uid', 'displayName', 'fullName', 'username', 'email', 'phoneNumber', 'photoUrl', 'bio', 'country', 'preferredLanguage', 'language', 'personality', 'personalityMode', 'voiceName', 'callForYouName', 'preferredTextModelId', 'preferredVoiceModelId', 'preferredImageModelId', 'setupCompleted', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), request.auth.uid);
+
+      allow update: if isUserDocOwner(userId) &&
+                       (!isValidEmailDocId(userId) || (incoming().email is string && incoming().email.lower() == userId)) &&
+                       isValidUserProfile(incoming(), request.auth.uid) &&
+                       incoming().userId == existing().userId &&
+                       (!('uid' in existing()) || incoming().uid == existing().uid) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['uid', 'displayName', 'fullName', 'username', 'email', 'phoneNumber', 'photoUrl', 'bio', 'country', 'preferredLanguage', 'language', 'personality', 'personalityMode', 'voiceName', 'callForYouName', 'preferredTextModelId', 'preferredVoiceModelId', 'preferredImageModelId', 'setupCompleted', 'updatedAt']);
+
+      allow delete: if isUserDocOwner(userId) || isPreviousOwnerOfUserDoc(userId);
+
+      match /preferences/voice {
+        allow get: if isUserDocOwner(userId) || isPreviousOwnerParent(userId);
+        allow list: if false;
+        allow create, update: if isUserDocOwner(userId) &&
+                                 incoming().keys().hasAll(['userId', 'selectedVoice', 'voiceCategory', 'language', 'speakingSpeed', 'personality', 'responseStyle', 'emotionalStyle', 'interruptionEnabled', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['userId', 'selectedVoice', 'voiceCategory', 'language', 'speakingSpeed', 'personality', 'personalityMode', 'responseStyle', 'emotionalStyle', 'customPrompt', 'interruptionEnabled', 'updatedAt']) &&
+                                 isValidVoicePreference(incoming(), request.auth.uid);
+        allow delete: if isUserDocOwner(userId) || isPreviousOwnerParent(userId);
+      }
+
+      match /preferences/permissions {
+        allow get: if isUserDocOwner(userId) || isPreviousOwnerParent(userId);
+        allow list: if false;
+        allow create, update: if isUserDocOwner(userId) &&
+                                 incoming().keys().hasAll(['userId', 'saveVoiceTranscripts', 'backgroundListeningOptIn', 'wakePhraseEnabled', 'onboardingStep', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['userId', 'saveVoiceTranscripts', 'backgroundListeningOptIn', 'wakePhraseEnabled', 'onboardingStep', 'updatedAt']) &&
+                                 isValidPermissionPreference(incoming(), request.auth.uid);
+        allow delete: if isUserDocOwner(userId) || isPreviousOwnerParent(userId);
+      }
+
+      match /preferences/apiKeys {
+        allow get: if isUserDocOwner(userId) || isPreviousOwnerParent(userId);
+        allow list: if false;
+        allow create: if isUserDocOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'encryptedTextApiKey', 'encryptedVoiceApiKey', 'maskedTextKey', 'maskedVoiceKey', 'textRoutingMode', 'voiceRoutingMode', 'textKeyStatus', 'voiceKeyStatus', 'syncEnabled', 'keyVersion', 'clientUpdatedAtMillis', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'encryptedTextApiKey', 'encryptedVoiceApiKey', 'maskedTextKey', 'maskedVoiceKey', 'textRoutingMode', 'voiceRoutingMode', 'textKeyStatus', 'voiceKeyStatus', 'syncEnabled', 'keyVersion', 'clientUpdatedAtMillis', 'updatedAt']) &&
+                         isValidApiKeySync(incoming(), request.auth.uid);
+        allow update: if isUserDocOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'encryptedTextApiKey', 'encryptedVoiceApiKey', 'maskedTextKey', 'maskedVoiceKey', 'textRoutingMode', 'voiceRoutingMode', 'textKeyStatus', 'voiceKeyStatus', 'syncEnabled', 'keyVersion', 'clientUpdatedAtMillis', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'encryptedTextApiKey', 'encryptedVoiceApiKey', 'maskedTextKey', 'maskedVoiceKey', 'textRoutingMode', 'voiceRoutingMode', 'textKeyStatus', 'voiceKeyStatus', 'syncEnabled', 'keyVersion', 'clientUpdatedAtMillis', 'updatedAt']) &&
+                         incoming().userId == existing().userId &&
+                         isValidApiKeySync(incoming(), request.auth.uid) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['encryptedTextApiKey', 'encryptedVoiceApiKey', 'maskedTextKey', 'maskedVoiceKey', 'textRoutingMode', 'voiceRoutingMode', 'textKeyStatus', 'voiceKeyStatus', 'syncEnabled', 'keyVersion', 'clientUpdatedAtMillis', 'updatedAt']);
+        allow delete: if isUserDocOwner(userId) || isPreviousOwnerParent(userId);
+      }
+
+      match /conversations/{conversationId} {
+        allow get: if (isUserDocOwner(userId) || isPreviousOwnerParent(userId)) && isValidId(conversationId);
+        allow list: if isUserDocOwner(userId) || isPreviousOwnerParent(userId);
+
+        allow create: if isUserDocOwner(userId) &&
+                         isValidId(conversationId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'modelName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'modelName', 'createdAt', 'updatedAt']) &&
+                         isValidConversation(incoming(), request.auth.uid);
+
+        allow update: if isUserDocOwner(userId) &&
+                         isValidId(conversationId) &&
+                         isValidConversation(incoming(), request.auth.uid) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'modelName', 'updatedAt']);
+
+        allow delete: if (isUserDocOwner(userId) || isPreviousOwnerParent(userId)) && isValidId(conversationId);
+
+        match /messages/{messageId} {
+          allow get: if (isUserDocOwner(userId) || isPreviousOwnerParent(userId)) && isValidId(conversationId) && isValidId(messageId);
+          allow list: if (isUserDocOwner(userId) || isPreviousOwnerParent(userId)) && isValidId(conversationId);
+
+          allow create: if isUserDocOwner(userId) &&
+                           isValidId(conversationId) &&
+                           isValidId(messageId) &&
+                           incoming().keys().hasAll(['userId', 'conversationId', 'role', 'content', 'modelName', 'timestamp']) &&
+                           incoming().keys().hasOnly(['userId', 'conversationId', 'role', 'content', 'modelName', 'hasImage', 'imageUri', 'sourceMode', 'timestamp']) &&
+                           isValidMessage(incoming(), request.auth.uid, conversationId);
+
+          allow update: if isUserDocOwner(userId) &&
+                           isValidId(conversationId) &&
+                           isValidId(messageId) &&
+                           isValidMessage(incoming(), request.auth.uid, conversationId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().conversationId == existing().conversationId &&
+                           incoming().role == existing().role &&
+                           incoming().timestamp == existing().timestamp &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['content', 'modelName']);
+
+          allow delete: if (isUserDocOwner(userId) || isPreviousOwnerParent(userId)) && isValidId(conversationId) && isValidId(messageId);
+        }
+      }
+    }
+  }
+}

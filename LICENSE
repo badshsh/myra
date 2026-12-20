@@ -1,0 +1,78 @@
+PROPRIETARY SOFTWARE LICENSE — TOLBD
+
+Copyright © 2026 TOLBD. All Rights Reserved.
+Owned & Developed by Sabbir Khan (Founder & Sole Owner)
+Official Contact: hr019553@gmail.com
+Platform: Android · Application Type: AI Personal Assistant
+
+================================================================================
+1. OWNERSHIP & GRANT OF RIGHTS
+================================================================================
+
+TOLBD is an independently developed brand created, founded, and solely owned by
+Sabbir Khan.
+
+The original software source code, application architecture, original UI/UX
+designs, custom Jetpack Compose screens and components, branding elements,
+TOLBD logos, graphics, animations, documentation, and other original creative
+materials authored specifically for TOLBD ("TOLBD Proprietary Materials") are
+the proprietary intellectual property of Sabbir Khan / TOLBD, protected under
+applicable copyright and intellectual property laws.
+
+All rights not expressly granted by the Owner in writing are reserved.
+
+================================================================================
+2. RESTRICTIONS ON USE
+================================================================================
+
+Except where expressly permitted by applicable mandatory law or authorized in
+writing by Sabbir Khan (hr019553@gmail.com), you may NOT:
+
+  a) Copy, reproduce, distribute, sublicense, sell, rent, lease, or
+     commercially exploit any TOLBD Proprietary Materials;
+  b) Modify, translate, adapt, decompile, disassemble, reverse engineer, or
+     create derivative works from the TOLBD Proprietary Materials;
+  c) Remove, alter, obscure, or misrepresent any copyright, ownership, or
+     attribution notices contained within the source files or user interface.
+
+================================================================================
+3. THIRD-PARTY SOFTWARE, OPEN-SOURCE LIBRARIES & EXTERNAL SERVICES
+================================================================================
+
+This project incorporates and interoperates with third-party software,
+open-source libraries, cloud APIs, and AI models that are NOT owned by TOLBD
+or Sabbir Khan, including without limitation:
+
+  - Android Jetpack, AndroidX, Material Components, and CameraX (Apache 2.0)
+  - Kotlin Standard Library, Coroutines, and Serialization (Apache 2.0)
+  - Firebase Android SDKs & Google Identity / Credential Manager (Apache 2.0)
+  - Dagger / Hilt, Coil, OkHttp, Retrofit, Moshi, and WorkManager (Apache 2.0)
+  - JUnit 4 (Eclipse Public License 1.0) and Robolectric (MIT License)
+  - Gemini AI Models and Google Cloud / Firebase Services (subject to Google
+    APIs Terms of Service and Firebase Terms of Service)
+
+All third-party libraries, SDKs, AI models, and external services remain the
+property of their respective copyright holders and are governed exclusively by
+their respective licenses and terms. Nothing in this LICENSE transfers, narrows,
+or supersedes any third-party open-source license rights.
+
+================================================================================
+4. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
+================================================================================
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE TOLBD PROPRIETARY
+MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL TOLBD OR SABBIR KHAN BE LIABLE FOR ANY INDIRECT,
+INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING OUT OF OR IN
+CONNECTION WITH THE USE OF THIS SOFTWARE.
+
+================================================================================
+OFFICIAL CONTACT
+================================================================================
+
+For licensing inquiries, permissions, legal notices, or support:
+  Owner: Sabbir Khan (Founder & Sole Owner, TOLBD)
+  Email: hr019553@gmail.com
+
+© 2026 TOLBD. All Rights Reserved.
+Owned & Developed by Sabbir Khan.

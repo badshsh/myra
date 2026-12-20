@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">MYRA</string>
+    <string name="device_admin_label">MYRA Device Control</string>
+    <string name="device_admin_description">Allows MYRA Voice Assistant to lock your screen immediately when you ask via voice command.</string>
+    <string name="accessibility_service_label">MYRA Voice Automation &amp; Screen</string>
+    <string name="accessibility_service_description">Lets MYRA read and analyze visible screen content or automate on-screen Facebook post actions when you speak or request Screen Analysis.</string>
+    <string name="default_assistant_label">MYRA Assistant</string>
+    <string name="widget_myra_description">Quick access to MYRA Voice, Chat, and live tasks and reminders digest.</string>
+    <string name="quick_tile_voice_label">MYRA Voice</string>
+    <string name="shortcut_voice_short">Speak to MYRA</string>
+    <string name="shortcut_voice_long">Open MYRA Live Voice Assistant</string>
+    <string name="shortcut_chat_short">Ask in Chat</string>
+    <string name="shortcut_chat_long">Start a conversation in MYRA Chat</string>
+    <string name="shortcut_briefing_short">Daily Briefing</string>
+    <string name="shortcut_briefing_long">Hear your tasks, reminders, and schedule</string>
+    <string name="quick_tools_title">Quick Tools &amp; Smart Routines</string>
+    <string name="quick_tools_subtitle">Run automated routines, math &amp; unit conversions, or clipboard actions</string>
+    <string name="quick_tools_chip_label">Routines</string>
+    <string name="quick_tools_calc_title">Precision Calculator &amp; Converter</string>
+    <string name="quick_tools_calc_hint">Try: 18% of 2450 or 100 F to C</string>
+    <string name="quick_tools_clipboard_title">Clipboard Utilities</string>
+    <string name="quick_tools_routines_title">Automated Smart Routines</string>
+    <string name="routing_cloud_ai_badge">MYRA Cloud AI</string>
+    <string name="routing_personal_key_badge">Personal Key</string>
+    <string name="routing_openrouter_badge">OpenRouter Key</string>
+    <string name="image_studio_title">AI Image Studio</string>
+    <string name="coding_agent_title">Android App Builder</string>
+</resources>

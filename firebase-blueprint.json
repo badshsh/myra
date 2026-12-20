@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated MYRA user profile and assistant preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "fullName": { "type": "string", "description": "User full name." },
+        "username": { "type": "string", "description": "Optional unique-style handle (3-32 alphanumeric, dot, underscore)." },
+        "email": { "type": "string", "description": "User email address." },
+        "phoneNumber": { "type": "string", "description": "Optional contact phone number." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL from Firebase Storage or Google." },
+        "bio": { "type": "string", "description": "Optional user bio or About Me text." },
+        "country": { "type": "string", "description": "Optional country or region name." },
+        "preferredLanguage": { "type": "string", "description": "Preferred response language." },
+        "language": { "type": "string", "description": "Preferred profile language." },
+        "personality": { "type": "string", "description": "Selected MYRA AI personality preset." },
+        "personalityMode": { "type": "string", "description": "Active unified MYRA personality mode." },
+        "voiceName": { "type": "string", "description": "Selected Gemini Live voice preset." },
+        "setupCompleted": { "type": "boolean", "description": "Whether initial onboarding setup has completed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "email", "preferredLanguage", "setupCompleted", "createdAt", "updatedAt"]
+    },
+    "VoicePreferenceProfile": {
+      "title": "VoicePreferenceProfile",
+      "description": "User-scoped voice persona, language, audio, and behavior customization settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "selectedVoice": { "type": "string", "description": "Gemini Live API voice identifier." },
+        "voiceCategory": { "type": "string", "enum": ["MALE", "FEMALE"], "description": "Voice category." },
+        "language": { "type": "string", "description": "Voice conversation language." },
+        "speakingSpeed": { "type": "number", "description": "Speech rate multiplier (0.75 to 1.5)." },
+        "personality": { "type": "string", "description": "Voice personality preset." },
+        "personalityMode": { "type": "string", "description": "Active unified MYRA personality mode." },
+        "responseStyle": { "type": "string", "description": "Conversation style (Short, Detailed, Natural, Essential Only)." },
+        "emotionalStyle": { "type": "string", "description": "Emotional expression tone." },
+        "customPrompt": { "type": "string", "description": "Custom voice assistant behavior prompt." },
+        "interruptionEnabled": { "type": "boolean", "description": "Whether barge-in interruption is enabled." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "selectedVoice", "voiceCategory", "language", "speakingSpeed", "personality", "responseStyle", "emotionalStyle", "interruptionEnabled", "updatedAt"]
+    },
+    "PermissionPreferencesProfile": {
+      "title": "PermissionPreferencesProfile",
+      "description": "User onboarding/permission acknowledgment flags (never authoritative over OS permission state).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "saveVoiceTranscripts": { "type": "boolean", "description": "Whether finished voice transcripts are archived to history." },
+        "backgroundListeningOptIn": { "type": "boolean", "description": "Whether user opted into background voice service." },
+        "wakePhraseEnabled": { "type": "boolean", "description": "Whether wake-phrase responsiveness is enabled." },
+        "onboardingStep": { "type": "integer", "description": "Last completed onboarding wizard step index (0-15)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "saveVoiceTranscripts", "backgroundListeningOptIn", "wakePhraseEnabled", "onboardingStep", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A text chat conversation thread owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Conversation title." },
+        "modelName": { "type": "string", "description": "Primary Gemini model used in this conversation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "title", "modelName", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single user or model message within a conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "conversationId": { "type": "string", "description": "Parent conversation ID." },
+        "role": { "type": "string", "enum": ["user", "model"], "description": "Message author role." },
+        "content": { "type": "string", "description": "Markdown text content of the message." },
+        "modelName": { "type": "string", "description": "Gemini model identifier." },
+        "hasImage": { "type": "boolean", "description": "Whether an image attachment accompanied the prompt." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Server timestamp when created (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "conversationId", "role", "content", "modelName", "timestamp"]
+    },
+    "ApiKeySyncProfile": {
+      "title": "ApiKeySyncProfile",
+      "description": "Client-side AES-256-GCM encrypted user API keys, routing modes, and key health status synced per signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID matching {userId}." },
+        "encryptedTextApiKey": { "type": "string", "description": "Client-encrypted Text API key envelope (empty string if unset)." },
+        "encryptedVoiceApiKey": { "type": "string", "description": "Client-encrypted Voice API key envelope (empty string if unset)." },
+        "maskedTextKey": { "type": "string", "description": "Masked Text API key preview for UI display." },
+        "maskedVoiceKey": { "type": "string", "description": "Masked Voice API key preview for UI display." },
+        "textRoutingMode": { "type": "string", "enum": ["FIREBASE_AI_LOGIC", "CUSTOM_USER_KEY"], "description": "Routing mode for Text Chat." },
+        "voiceRoutingMode": { "type": "string", "enum": ["FIREBASE_AI_LOGIC", "CUSTOM_USER_KEY"], "description": "Routing mode for Live Voice." },
+        "textKeyStatus": { "type": "string", "enum": ["NOT_CONFIGURED", "VALID_FORMAT", "VERIFIED", "INVALID"], "description": "Validation status for Text API key." },
+        "voiceKeyStatus": { "type": "string", "enum": ["NOT_CONFIGURED", "VALID_FORMAT", "VERIFIED", "INVALID"], "description": "Validation status for Voice API key." },
+        "syncEnabled": { "type": "boolean", "description": "Whether cloud API key synchronization is enabled." },
+        "keyVersion": { "type": "integer", "description": "Client-side cipher envelope version." },
+        "clientUpdatedAtMillis": { "type": "integer", "description": "Client epoch millis timestamp for conflict resolution." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "encryptedTextApiKey", "encryptedVoiceApiKey", "maskedTextKey", "maskedVoiceKey", "textRoutingMode", "voiceRoutingMode", "textKeyStatus", "voiceKeyStatus", "syncEnabled", "keyVersion", "clientUpdatedAtMillis", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and preference document keyed by normalized verified email (e.g. alice@gmail.com) for verified Google accounts, with Firebase Auth uid stored permanently inside userId and uid fields. Legacy UID-keyed documents remain supported for non-destructive self-migration."
+    },
+    "/users/{userId}/preferences/voice": {
+      "schema": { "$ref": "#/entities/VoicePreferenceProfile" },
+      "description": "User voice, language, personality, and custom behavior preferences."
+    },
+    "/users/{userId}/preferences/permissions": {
+      "schema": { "$ref": "#/entities/PermissionPreferencesProfile" },
+      "description": "User onboarding/permission acknowledgment flags and privacy toggles."
+    },
+    "/users/{userId}/preferences/apiKeys": {
+      "schema": { "$ref": "#/entities/ApiKeySyncProfile" },
+      "description": "Client-encrypted personal API keys and routing preferences scoped strictly to the signed-in owner."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User-scoped conversation metadata."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a user's conversation."
+    }
+  }
+}
